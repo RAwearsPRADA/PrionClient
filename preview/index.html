@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Prion Voice — UI Concept</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="preview-bar">
+    <button class="active" onclick="showScreen('auth', this)">1. Вход / Рег</button>
+    <button onclick="showScreen('lobby', this)">2. Лобби</button>
+    <button onclick="showScreen('call', this)">3. Звонок</button>
+  </div>
+
+  <div class="app-window">
+    <div class="header">
+      <div class="logo">
+        <span class="logo-dot"></span> PRION
+      </div>
+      <div class="ping-badge">UDP • 24 ms</div>
+    </div>
+
+    <!-- ЭКРАН 1: АВТОРИЗАЦИЯ -->
+    <div id="screen-auth" class="screen active">
+      <div class="card center-card">
+        <div class="tabs">
+          <div class="tab active" onclick="toggleAuth(this, 'Войти в аккаунт')">Вход</div>
+          <div class="tab" onclick="toggleAuth(this, 'Создать аккаунт')">Регистрация</div>
+        </div>
+        <div>
+          <label>Логин</label>
+          <input type="text" placeholder="RAwearsPRADA" value="RAwearsPRADA">
+        </div>
+        <div>
+          <label>Пароль</label>
+          <input type="password" placeholder="••••••••" value="12345678">
+        </div>
+        <button id="auth-btn" class="btn btn-primary" onclick="showScreen('lobby')">Войти в аккаунт</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 2: ЛОББИ -->
+    <div id="screen-lobby" class="screen">
+      <div class="user-strip">
+        <div>
+          <div class="muted-small">Вы вошли как</div>
+          <div class="username-bold">RAwearsPRADA</div>
+        </div>
+        <button class="btn btn-secondary btn-compact" onclick="showScreen('auth')">Выйти</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-title">Новая комната</div>
+          <div class="card-desc">Создайте приватный голосовой канал и отправьте код другу.</div>
+          <button class="btn btn-primary" onclick="showScreen('call')">Создать комнату</button>
+        </div>
+      </div>
+
+      <div class="divider">ИЛИ ПОДКЛЮЧИТЬСЯ ПО КОДУ</div>
+
+      <div class="card">
+        <div>
+          <label>Код комнаты</label>
+          <input type="text" placeholder="Например: 4829" maxlength="6">
+        </div>
+        <button class="btn btn-secondary" onclick="showScreen('call')">Войти в комнату</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 3: ЗВОНОК -->
+    <div id="screen-call" class="screen">
+      <div class="room-header">
+        <div>
+          <div class="room-label">Код комнаты</div>
+          <div class="room-code">#4829</div>
+        </div>
+        <button class="btn btn-secondary btn-compact" onclick="copyCode(this)">Копировать</button>
+      </div>
+
+      <label>Участники (3)</label>
+      <div class="members-list">
+        <div class="member speaking">
+          <div class="member-info">
+            <div class="avatar">R</div>
+            <div>
+              <div class="member-name">RAwearsPRADA (Вы)</div>
+              <div class="member-status speaking-text">Говорит...</div>
+            </div>
+          </div>
+          <div class="status-icon">MIC ON</div>
+        </div>
+
+        <div class="member">
+          <div class="member-info">
+            <div class="avatar avatar-green">A</div>
+            <div>
+              <div class="member-name">Alex_Dev</div>
+              <div class="member-status">В сети</div>
+            </div>
+          </div>
+          <div class="status-icon">MIC ON</div>
+        </div>
+
+        <div class="member">
+          <div class="member-info">
+            <div class="avatar avatar-orange">K</div>
+            <div>
+              <div class="member-name">Kira</div>
+              <div class="member-status">Микрофон выкл.</div>
+            </div>
+          </div>
+          <div class="status-icon muted">MUTED</div>
+        </div>
+      </div>
+
+      <div class="call-controls">
+        <button id="mic-btn" class="btn btn-secondary" onclick="toggleMute(this)">Микрофон</button>
+        <button id="deafen-btn" class="btn btn-secondary" onclick="toggleDeafen(this)">Звук</button>
+        <button class="btn btn-danger" onclick="showScreen('lobby')">Выйти</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showScreen(name, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      const tabs = document.querySelectorAll('.preview-bar button');
+      tabs.forEach(b => b.classList.remove('active'));
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const index = name === 'auth' ? 0 : name === 'lobby' ? 1 : 2;
+        tabs[index].classList.add('active');
+      }
+    }
+
+    function toggleAuth(tab, btnText) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('auth-btn').innerText = btnText;
+    }
+
+    function copyCode(btn) {
+      btn.innerText = 'Скопировано!';
+      setTimeout(() => { btn.innerText = 'Копировать'; }, 1500);
+    }
+
+    function toggleMute(btn) {
+      btn.classList.toggle('btn-danger');
+      btn.classList.toggle('btn-secondary');
+      btn.innerText = btn.classList.contains('btn-danger') ? 'Мут вкл.' : 'Микрофон';
+    }
+
+    function toggleDeafen(btn) {
+      btn.classList.toggle('btn-danger');
+      btn.classList.toggle('btn-secondary');
+      btn.innerText = btn.classList.contains('btn-danger') ? 'Звук выкл.' : 'Звук';
+    }
+  </script>
+</body>
+</html>
