@@ -6,6 +6,7 @@
 #include <GLFW/glfw3.h>
 #include "Core/AuthStorage.h"
 #include "UI/Header.h"
+#include "UI/AuthView.h"
 #include "Core/AppState.h"
 
 #pragma comment(lib, "opengl32.lib")
@@ -28,7 +29,7 @@ int main() {
 	glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
 
 	std::string token = LoadToken();
-
+	AuthState authState = AuthState::SignIn;
 
 	GLFWwindow* window = glfwCreateWindow(windowWidth, windowHeight, "Prion", nullptr, nullptr);
 
@@ -58,7 +59,21 @@ int main() {
 	ImGuiIO& io = ImGui::GetIO();
 
 	io.Fonts->AddFontFromFileTTF(
-		"C:\\Windows\\Fonts\\segoeui.ttf",
+		"C:\\Windows\\Fonts\\segoeuib.ttf",
+		16.0f,
+		nullptr,
+		io.Fonts->GetGlyphRangesCyrillic()
+	);
+
+	io.Fonts->AddFontFromFileTTF(
+		"C:\\Windows\\Fonts\\segoeuib.ttf",
+		28.0f,
+		nullptr,
+		io.Fonts->GetGlyphRangesCyrillic()
+	);
+
+	io.Fonts->AddFontFromFileTTF(
+		"C:\\Windows\\Fonts\\seguisb.ttf",
 		16.0f,
 		nullptr,
 		io.Fonts->GetGlyphRangesCyrillic()
@@ -99,49 +114,10 @@ int main() {
 		HeaderButtons buttons = RenderHeader(headerHeight);
 		//header menu end
 
-		//reg 
-		float windowWidth = 440.0f;
-		float windowHeight = 550.0f;
-		float xCenter = windowSize.x / 2;
-		float yCenter = windowSize.y / 2;
-
-		float windowHeaderHeight = 40.0f;
-
-		//reg window header
-		ImVec2 topLeft = ImVec2(xCenter - windowWidth / 2, yCenter - windowHeight / 2);
-		ImVec2 rightBottom = ImVec2(xCenter + windowWidth / 2, yCenter + windowHeight / 2);
-		draw->AddRectFilled(topLeft, rightBottom, IM_COL32(18, 19, 22, 255), 20.0f);
-		draw->AddRect(topLeft, rightBottom, IM_COL32(42, 45, 53, 255), 20.0f);
-
-		//header title
-		float windowHeaderLinePos = yCenter - windowHeight / 2 + windowHeaderHeight;
-		float lineHeight = ImGui::GetTextLineHeight();
-		draw->AddLine(ImVec2(xCenter - windowWidth / 2, windowHeaderLinePos), ImVec2(xCenter + windowWidth / 2, windowHeaderLinePos), IM_COL32(42, 45, 53, 255), 2.0f);
-
-		ImGui::SetCursorPos(ImVec2(xCenter - windowWidth / 2 + 10.0f, yCenter - windowHeight / 2 + 20.0f - lineHeight / 2));
-		ImGui::TextColored(ImVec4(0.61f, 0.64f, 0.69f, 1.0f), "АВТОРИЗАЦИЯ");
-
-		// header badge
-
-		float badgeHeight = 20.0f;
-		float badgeWidth = 70.0f;
-		float badgePadding = (headerHeight - badgeHeight) / 2;
-
-		ImVec2 badgeTopLeft = ImVec2(xCenter + windowWidth / 2 - 15.0f - badgeWidth, yCenter - windowHeight / 2 + badgePadding);
-		ImVec2 badgeBottomRight = ImVec2(xCenter + windowWidth / 2 - 15.0f, yCenter - windowHeight / 2 + (headerHeight - badgePadding));
-
-		//badge bg color rgba(35, 165, 90, 0.3)
-		draw->AddRectFilled(badgeTopLeft, badgeBottomRight, IM_COL32(35, 165, 90, 31));
-		draw->AddRect(badgeTopLeft, badgeBottomRight, IM_COL32(35, 165, 90, 77), 5);
-
-		ImGui::SetCursorPos(ImVec2(xCenter + windowWidth / 2 - badgeWidth - 5.0f, yCenter - windowHeight / 2 - lineHeight / 2 + badgeHeight));
-		ImGui::TextColored(ImVec4(0.61f, 0.64f, 0.69f, 1.0f), "v0.1 prion");
-
-
-
-		
-
-
+		//reg page
+		if (currentState == AppState::Auth) {
+			RenderAuthView(authState);
+		}
 		//reg page end
 		ImGui::SetCursorPos(ImVec2(20.0f, headerHeight + 20.0f));
 		ImGui::Separator();

@@ -56,9 +56,7 @@ HeaderButtons RenderHeader(float headerHeight) {
     borderColor = isHovered ? IM_COL32(251, 0, 255, 255) : IM_COL32(42, 45, 53, 255);
     draw->AddRect(resizeTopLeft, resizeBottomRight, borderColor, 1.5f);
 
-    //float shift = 3.0f;
     ImVec2 resizeCenter(resizeTopLeft.x + sqSize * 0.5f, resizeTopLeft.y + sqSize * 0.5f);
-    //draw->AddRect(ImVec2(resizeCenter.x - r + shift, resizeCenter.y - r - shift), ImVec2(resizeCenter.x + r + shift, resizeCenter.y + r - shift), IM_COL32(101, 23, 102, 255), 6.0f);
     draw->AddRect(ImVec2(resizeCenter.x - r, resizeCenter.y - r), ImVec2(resizeCenter.x + r, resizeCenter.y + r), IM_COL32(210, 77, 255, 255), 0.0f, 2.0f);
 
     // Turn button

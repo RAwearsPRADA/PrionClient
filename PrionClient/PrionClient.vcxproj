@@ -152,6 +152,8 @@
     <ClCompile Include="Core\WindowManager.cpp" />
     <ClCompile Include="PrionClient.cpp" />
     <ClCompile Include="UI\AuthView.cpp" />
+    <ClCompile Include="UI\AuthView\Reg.cpp" />
+    <ClCompile Include="UI\AuthView\SignInView.cpp" />
     <ClCompile Include="UI\Header.cpp" />
     <ClCompile Include="UI\LobbyView.cpp" />
     <ClCompile Include="UI\MainView.cpp" />
@@ -160,6 +162,8 @@
     <ClInclude Include="Core\AppState.h" />
     <ClInclude Include="Core\AuthStorage.h" />
     <ClInclude Include="UI\AuthView.h" />
+    <ClInclude Include="UI\AuthView\Reg.h" />
+    <ClInclude Include="UI\AuthView\SignInView.h" />
     <ClInclude Include="UI\Header.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
