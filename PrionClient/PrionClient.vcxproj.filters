@@ -18,13 +18,10 @@
     <ClCompile Include="PrionClient.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Core\AppState.cpp">
+    <ClCompile Include="Core\AppState.ixx">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="Core\WindowManager.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="UI\AuthView.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="UI\LobbyView.cpp">
@@ -33,36 +30,30 @@
     <ClCompile Include="UI\MainView.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Core\AuthStorage.cpp">
+    <ClCompile Include="Core\AuthStorage.ixx">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
     <ClCompile Include="UI\Header.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="UI\AuthView\Reg.cpp">
+    <ClCompile Include="UI\AuthView\SignInView.ixx">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="UI\AuthView\SignInView.cpp">
+    <ClCompile Include="Core\lib\Validator.ixx">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Network\Session.ixx">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Network\NetworkManager.ixx">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="UI\AuthView.ixx">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Core\AuthStorage.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="Core\AppState.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\AuthView.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="UI\Header.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\AuthView\Reg.h">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
-    <ClInclude Include="UI\AuthView\SignInView.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

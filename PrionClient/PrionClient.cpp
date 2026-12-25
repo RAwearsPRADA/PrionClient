@@ -4,17 +4,41 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <GLFW/glfw3.h>
-#include "Core/AuthStorage.h"
 #include "UI/Header.h"
-#include "UI/AuthView.h"
-#include "Core/AppState.h"
+#include <asio.hpp>
+#include <sodium.h>
+#include <cstdio>
 
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(linker, "/SUBSYSTEM:windows /ENTRY:mainCRTStartup")
 
+import AuthView;
+import AppData;
+import AuthStorage;
+import NetworkManager;
+import AuthStorage;
 
 
 int main() {
+
+	if (GetConsoleWindow() == nullptr) {
+		AllocConsole();
+	}
+	FILE* fp = nullptr;
+	freopen_s(&fp, "CONOUT$", "w", stdout);
+	freopen_s(&fp, "CONOUT$", "w", stderr);
+	std::ios::sync_with_stdio(true);
+
+	std::cout << "Console attached!" << std::endl;
+
+	if (sodium_init() != 0)
+		return 1;
+
+	bool isConnected = NetworkManager::get().connect();
+	if (!isConnected) {
+		return 1;
+	}
+
 	if (!glfwInit())
 		return 1;
 
@@ -28,8 +52,7 @@ int main() {
 
 	glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
 
-	std::string token = LoadToken();
-	AuthState authState = AuthState::SignIn;
+	std::string token = AuthStorage::get().LoadToken();
 
 	GLFWwindow* window = glfwCreateWindow(windowWidth, windowHeight, "Prion", nullptr, nullptr);
 
@@ -90,13 +113,13 @@ int main() {
 	ImGui_ImplGlfw_InitForOpenGL(window, true);
 	ImGui_ImplOpenGL3_Init("#version 330");
 	
-	AppData appData;
-	appData.InitApp();
+	AppData::get().InitApp();
 	double dragOffsetX = 0, dragOffsetY = 0;
-	enum class AppState { Auth, Lobby, Call };
-	AppState currentState = AppState::Auth;
 
 	while (!glfwWindowShouldClose(window)) {
+		bool isDragging;
+		AppState currentState = AppData::get().appState;
+		NetworkManager::get().pollCallbacks();
 		glfwWaitEventsTimeout(0.030);
 		ImGui_ImplOpenGL3_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
@@ -116,7 +139,7 @@ int main() {
 
 		//reg page
 		if (currentState == AppState::Auth) {
-			RenderAuthView(authState);
+			AuthView::get().RenderAuthView();
 		}
 		//reg page end
 		ImGui::SetCursorPos(ImVec2(20.0f, headerHeight + 20.0f));
@@ -126,19 +149,19 @@ int main() {
 		ImVec2 mousePos = ImGui::GetMousePos();
 
 		if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && mousePos.y < 40.0f && !ImGui::IsAnyItemHovered()) {
-			appData.isDragging = true;
+			AppData::get().isDragging = true;
 			dragOffsetX = mousePos.x;
 			dragOffsetY = mousePos.y;
 		}
 
-		if (appData.isDragging) {
+		if (AppData::get().isDragging) {
 			if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
 				int winX, winY;
 				glfwGetWindowPos(window, &winX, &winY);
 				glfwSetWindowPos(window, winX + (int)(mousePos.x - dragOffsetX), winY + (int)(mousePos.y - dragOffsetY));
 			}
 			else {
-				appData.isDragging = false;
+				AppData::get().isDragging = false;
 			}
 		}
 
@@ -150,7 +173,7 @@ int main() {
 			else {
 				glfwMaximizeWindow(window);
 			}
-			appData.isDragging = false;
+			AppData::get().isDragging = false;
 		}
 		
 		if (buttons.closeBtnClicked)
@@ -177,5 +200,6 @@ int main() {
 	ImGui::DestroyContext();
 	glfwDestroyWindow(window);
 	glfwTerminate();
+	NetworkManager::get().stop();
  	return 0;
 }
