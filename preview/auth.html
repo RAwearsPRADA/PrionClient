@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Prion — Макет AuthView для ImGui</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    background-color: #050507;
+    color: #f2f2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .app-window {
+    width: 1100px;
+    height: 740px;
+    background-color: #090a0c;
+    border: 1px solid #2a2d35;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  /* Верхняя шапка PRION */
+  .title-bar {
+    height: 42px;
+    background-color: #121316;
+    border-bottom: 1px solid #2a2d35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 16px;
+    user-select: none;
+  }
+  .title-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #23a55a;
+    box-shadow: 0 0 0 3px rgba(35, 165, 90, 0.25);
+  }
+  .app-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: #f2f2f5;
+  }
+  .title-buttons {
+    display: flex;
+    gap: 6px;
+  }
+  .win-btn {
+    width: 28px;
+    height: 28px;
+    background-color: #1b1d22;
+    border: 1px solid #2a2d35;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .win-btn.min:hover { background-color: rgba(41, 77, 255, 0.2); border-color: #0400fc; }
+  .win-btn.max:hover { background-color: #651766; border-color: #fb00ff; }
+  .win-btn.close:hover { background-color: #2d181e; border-color: #ff4155; }
+
+  /* Рабочая область */
+  .workspace {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  /* Карточка авторизации 440 x 550 */
+  .auth-card {
+    width: 440px;
+    height: 550px;
+    background-color: #121316;
+    border: 1px solid #2a2d35;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Внутренняя шапка карточки (высота 48px как на скриншоте) */
+  .card-header {
+    height: 48px;
+    border-bottom: 1px solid #2a2d35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background-color: #15171b;
+  }
+  .card-header-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9ca3af;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .card-header-badge {
+    font-size: 11px;
+    color: #23a55a;
+    background: rgba(35, 165, 90, 0.12);
+    border: 1px solid rgba(35, 165, 90, 0.3);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Тело карточки */
+  .card-body {
+    flex: 1;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Переключатель табов Вход / Регистрация */
+  .auth-tabs {
+    display: flex;
+    background-color: #0d0e11;
+    border: 1px solid #2a2d35;
+    border-radius: 6px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: #8b929e;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    background-color: #1b1d22;
+    color: #ffffff;
+    border: 1px solid #353945;
+  }
+
+  .welcome-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #f3f4f6;
+  }
+  .welcome-sub {
+    font-size: 13px;
+    color: #7d8590;
+    margin-bottom: 24px;
+  }
+
+  /* Поля ввода ImGui-style */
+  .input-group {
+    margin-bottom: 16px;
+  }
+  .input-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #a1a8b3;
+    margin-bottom: 6px;
+  }
+  .imgui-input {
+    width: 100%;
+    height: 38px;
+    background-color: #090a0c;
+    border: 1px solid #2a2d35;
+    border-radius: 6px;
+    padding: 0 12px;
+    color: #f2f2f5;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .imgui-input:focus {
+    border-color: #23a55a;
+  }
+  .imgui-input::placeholder {
+    color: #4b525e;
+  }
+
+  .error-slot {
+    min-height: 20px;
+    font-size: 12px;
+    color: #ff4155;
+    margin-top: 2px;
+    margin-bottom: 12px;
+  }
+
+  /* Главная кнопка */
+  .submit-btn {
+    width: 100%;
+    height: 40px;
+    background-color: #23a55a;
+    border: none;
+    border-radius: 6px;
+    color: #090a0c;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+    margin-top: auto;
+  }
+  .submit-btn:hover {
+    background-color: #29be68;
+  }
+
+  .card-footer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .card-footer span {
+    color: #9ca3af;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-window">
+  <!-- Общая шапка окна -->
+  <div class="title-bar">
+    <div class="title-left">
+      <div class="status-dot"></div>
+      <span class="app-name">PRION</span>
+    </div>
+    <div class="title-buttons">
+      <div class="win-btn min" title="Свернуть">
+        <svg width="12" height="12"><line x1="2" y1="6" x2="10" y2="6" stroke="#294dff" stroke-width="2"/></svg>
+      </div>
+      <div class="win-btn max" title="Развернуть">
+        <svg width="12" height="12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#a832a8" stroke-width="1.5"/></svg>
+      </div>
+      <div class="win-btn close" title="Закрыть">
+        <svg width="12" height="12">
+          <line x1="2" y1="2" x2="10" y2="10" stroke="#ff4155" stroke-width="1.8"/>
+          <line x1="10" y1="2" x2="2" y2="10" stroke="#ff4155" stroke-width="1.8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Рабочая область -->
+  <div class="workspace">
+    <!-- Карточка 440x550 -->
+    <div class="auth-card">
+      <!-- Та самая верхняя зона карточки высотой 48px -->
+      <div class="card-header">
+        <span class="card-header-title" id="headerLabel">АВТОРИЗАЦИЯ</span>
+        <span class="card-header-badge">v0.1 alpha</span>
+      </div>
+
+      <div class="card-body">
+        <!-- Переключатель режимов (isRegisterMode) -->
+        <div class="auth-tabs">
+          <button class="tab-btn active" id="tabLogin" onclick="setMode(false)">Вход</button>
+          <button class="tab-btn" id="tabReg" onclick="setMode(true)">Регистрация</button>
+        </div>
+
+        <div class="welcome-title" id="mainTitle">С возвращением</div>
+        <div class="welcome-sub" id="subTitle">Введите данные учётной записи для входа в сеть</div>
+
+        <!-- Поле Логин (loginBuffer) -->
+        <div class="input-group">
+          <label class="input-label">Логин или никнейм</label>
+          <input type="text" class="imgui-input" placeholder="RAwearsPRADA" value="RAwearsPRADA">
+        </div>
+
+        <!-- Поле Пароль (passwordBuffer) -->
+        <div class="input-group">
+          <label class="input-label">Пароль</label>
+          <input type="password" class="imgui-input" placeholder="••••••••••••">
+        </div>
+
+        <!-- Поле Повтор пароля (показывается только при isRegisterMode == true) -->
+        <div class="input-group hidden" id="confirmGroup">
+          <label class="input-label">Подтвердите пароль</label>
+          <input type="password" class="imgui-input" placeholder="••••••••••••">
+        </div>
+
+        <!-- Место под вывод ошибки от сервера -->
+        <div class="error-slot" id="errorMsg"></div>
+
+        <!-- Кнопка действия -->
+        <button class="submit-btn" id="submitBtn" onclick="fakeSubmit()">Войти в Prion</button>
+
+        <div class="card-footer" id="footerHint">
+          Нет аккаунта? <span onclick="setMode(true)">Создать профиль</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let isRegister = false;
+
+  function setMode(reg) {
+    isRegister = reg;
+    document.getElementById('tabLogin').classList.toggle('active', !reg);
+    document.getElementById('tabReg').classList.toggle('active', reg);
+    document.getElementById('confirmGroup').classList.toggle('hidden', !reg);
+    document.getElementById('errorMsg').textContent = '';
+
+    if (reg) {
+      document.getElementById('headerLabel').textContent = 'РЕГИСТРАЦИЯ';
+      document.getElementById('mainTitle').textContent = 'Создать аккаунт';
+      document.getElementById('subTitle').textContent = 'Зарегистрируйте профиль для доступа к комнатам';
+      document.getElementById('submitBtn').textContent = 'Зарегистрироваться';
+      document.getElementById('footerHint').innerHTML = 'Уже есть аккаунт? <span onclick="setMode(false)">Войти</span>';
+    } else {
+      document.getElementById('headerLabel').textContent = 'АВТОРИЗАЦИЯ';
+      document.getElementById('mainTitle').textContent = 'С возвращением';
+      document.getElementById('subTitle').textContent = 'Введите данные учётной записи для входа в сеть';
+      document.getElementById('submitBtn').textContent = 'Войти в Prion';
+      document.getElementById('footerHint').innerHTML = 'Нет аккаунта? <span onclick="setMode(true)">Создать профиль</span>';
+    }
+  }
+
+  function fakeSubmit() {
+    document.getElementById('errorMsg').textContent = 'Пример вывода ошибки: неверный логин или пароль';
+  }
+</script>
+
+</body>
+</html>
