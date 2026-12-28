@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Prion — Главный экран</title>
+<style>
+  :root {
+    --bg: #090a0c; --panel: #0d0e11; --card: #121419; --hover: #181b22;
+    --border: #23262e; --text: #fff; --sub: #b5b5b5; --muted: #5a5f69;
+    --green: #23a55a; --green-h: #29be68; --green-dim: rgba(35,165,90,.12);
+    --red: #e5484d; --amber: #f5a623;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body { background: #040405; color: var(--text); font-family: "Segoe UI", sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .win { width: 1200px; height: 800px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.75); }
+  .bar { height: 42px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .bar-l { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .pill { font-size: 11px; color: var(--green); background: var(--green-dim); border: 1px solid rgba(35,165,90,.3); padding: 2px 8px; border-radius: 4px; letter-spacing: 0; }
+  .ctrls { display: flex; gap: 12px; color: var(--sub); font-size: 14px; }
+  .ctrls span { cursor: pointer; padding: 4px 6px; border-radius: 4px; }
+  .ctrls span:hover { background: var(--hover); color: #fff; }
+  .ctrls span.x:hover { background: var(--red); }
+
+  .grid { display: grid; grid-template-columns: 270px 1fr 260px; flex: 1; overflow: hidden; }
+  .side-l { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+  .side-r { background: var(--panel); border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .pad { padding: 16px; overflow-y: auto; }
+  .sec-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .btn-sq { background: var(--card); border: 1px solid var(--border); color: var(--sub); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .btn-sq:hover { border-color: var(--green); color: var(--green); }
+
+  .r-list { display: flex; flex-direction: column; gap: 6px; }
+  .r-item { padding: 10px 12px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .r-item:hover { background: var(--hover); }
+  .r-item.act { background: var(--card); border-color: var(--border); border-left: 3px solid var(--green); }
+  .r-top, .r-bot { display: flex; justify-content: space-between; align-items: center; }
+  .r-top { font-size: 14px; font-weight: 600; }
+  .r-bot { font-size: 12px; color: var(--muted); }
+  .badge { font-size: 11px; color: var(--muted); background: var(--bg); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); }
+
+  .u-foot { border-top: 1px solid var(--border); background: #0a0b0d; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .u-info { display: flex; align-items: center; gap: 10px; }
+  .ava { width: 34px; height: 34px; border-radius: 6px; background: var(--green-dim); border: 1px solid rgba(35,165,90,.4); color: var(--green); font-weight: 700; display: flex; align-items: center; justify-content: center; position: relative; }
+  .ava i { position: absolute; bottom: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); border: 2px solid #0a0b0d; }
+
+  .main { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
+  .banner { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .banner h2 { font-size: 18px; margin-bottom: 4px; }
+  .banner p { font-size: 13px; color: var(--sub); }
+  .c-badge { background: var(--green-dim); border: 1px solid rgba(35,165,90,.35); padding: 8px 12px; border-radius: 6px; font-size: 12px; color: var(--green); font-weight: 600; }
+
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .box h3 { font-size: 15px; }
+  .box p { font-size: 12px; color: var(--sub); line-height: 1.4; }
+  .row { display: flex; gap: 8px; margin-top: auto; }
+  input { flex: 1; height: 36px; background: #0a0b0e; border: 1px solid var(--border); border-radius: 4px; padding: 0 12px; color: #fff; font-size: 13px; outline: none; }
+  input:focus { border-color: var(--green); }
+  .btn-g { height: 36px; background: var(--green); color: #050706; font-weight: 700; font-size: 13px; border: none; border-radius: 4px; padding: 0 16px; cursor: pointer; }
+  .btn-g:hover { background: var(--green-h); }
+  .btn-s { height: 36px; background: var(--card); color: #fff; font-weight: 600; font-size: 13px; border: 1px solid var(--border); border-radius: 4px; padding: 0 14px; cursor: pointer; }
+  .btn-s:hover { background: var(--hover); }
+
+  .tag-o { font-size: 11px; color: var(--green); background: var(--green-dim); border: 1px solid rgba(35,165,90,.3); padding: 2px 6px; border-radius: 4px; }
+  .tag-l { font-size: 11px; color: var(--amber); background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.3); padding: 2px 6px; border-radius: 4px; }
+  .card-ft { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--sub); }
+  code { font-family: Consolas, monospace; color: var(--muted); background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+
+  .tabs { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px; font-size: 12px; font-weight: 600; text-align: center; }
+  .tabs div { flex: 1; padding: 5px 0; border-radius: 4px; color: var(--sub); cursor: pointer; }
+  .tabs div.act { background: var(--card); color: #fff; }
+  .f-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+  .f-ava { width: 30px; height: 30px; border-radius: 6px; background: #1a1d24; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--sub); position: relative; }
+  .f-ava i { position: absolute; bottom: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--green); border: 2px solid var(--card); }
+  .f-ava i.off { background: var(--muted); }
+  .btn-ok { background: var(--green-dim); border: 1px solid rgba(35,165,90,.4); color: var(--green); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; }
+  .btn-no { background: rgba(229,72,77,.1); border: 1px solid rgba(229,72,77,.35); color: var(--red); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <div class="bar-l"><span class="dot"></span>PRION<span class="pill">TLP PROTOCOL • v0.1.alpha</span></div>
+    <div class="ctrls"><span>—</span><span>□</span><span class="x">✕</span></div>
+  </div>
+
+  <div class="grid">
+    <!-- Левая колонка: Room -->
+    <div class="side-l">
+      <div class="pad">
+        <div class="sec-hd"><span>Мои комнаты</span><button class="btn-sq">+</button></div>
+        <div class="r-list">
+          <div class="r-item act">
+            <div class="r-top"><span># Основной канал</span><span class="badge">4 / 10</span></div>
+            <div class="r-bot"><span>Владелец: Вы</span><span>#TLP-8841</span></div>
+          </div>
+          <div class="r-item">
+            <div class="r-top"><span># Dev & Tests</span><span class="badge">2 / 5</span></div>
+            <div class="r-bot"><span>Владелец: alex_dev</span><span>#DEV-1024</span></div>
+          </div>
+          <div class="r-item">
+            <div class="r-top"><span># Приватная</span><span class="badge">1 / 4</span></div>
+            <div class="r-bot"><span>Владелец: kiber</span><span>🔒 Пароль</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="u-foot">
+        <div class="u-info">
+          <div class="ava">U<i></i></div>
+          <div><div style="font-size:13px;font-weight:600">User123</div><div style="font-size:11px;color:var(--green)">В сети • XChaCha20</div></div>
+        </div>
+        <div style="display:flex;gap:6px"><button class="btn-sq">⚙</button><button class="btn-sq" style="color:var(--red)">⏻</button></div>
+      </div>
+    </div>
+
+    <!-- Центр: Лобби -->
+    <div class="main">
+      <div class="banner">
+        <div><h2>Добро пожаловать в сеть, User123</h2><p>Соединение 127.0.0.1:8080 защищено сквозным шифрованием.</p></div>
+        <div class="c-badge">🔒 libsodium • Key Exchange OK</div>
+      </div>
+
+      <div class="cols2">
+        <div class="box">
+          <h3>Подключиться по коду</h3>
+          <p>Введите inviteCode комнаты для входа в закрытый канал.</p>
+          <div class="row"><input placeholder="Например: TLP-8841"><button class="btn-g">Войти</button></div>
+        </div>
+        <div class="box">
+          <h3>Создать новую комнату</h3>
+          <p>Укажите название комнаты (пароль задаётся опционально).</p>
+          <div class="row"><input placeholder="Название комнаты"><button class="btn-s">Создать</button></div>
+        </div>
+      </div>
+
+      <div>
+ <div class="sec-hd"><span>Активные комнаты на сервере</span><span style="color:var(--green);cursor:pointer">↻ Обновить</span></div>
+        <div class="cols2">
+          <div class="box">
+            <div class="r-top"><span>Основной канал</span><span class="tag-o">Открыта</span></div>
+            <p>Общий текстовый и голосовой хаб для участников сети.</p>
+            <div class="card-ft"><span>Участники: <b>4 / 10</b></span><code>INV: TLP-8841</code><button class="btn-g" style="height:28px;padding:0 12px">Открыть</button></div>
+          </div>
+          <div class="box">
+            <div class="r-top"><span>Закрытый штаб</span><span class="tag-l">🔒 По паролю</span></div>
+            <p>Приватная комната с защитой по passwordHash.</p>
+            <div class="card-ft"><span>Участники: <b>2 / 6</b></span><code>INV: SEC-4012</code><button class="btn-s" style="height:28px;padding:0 12px">Войти</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Friendship -->
+    <div class="side-r">
+      <div class="sec-hd" style="margin:0"><span>Друзья и контакты</span><span>3</span></div>
+      <div class="row" style="margin:0"><input placeholder="Добавить по нику..."><button class="btn-sq" style="width:36px;height:36px">+</button></div>
+      <div class="tabs"><div class="act">Все (2)</div><div>Заявки (1)</div></div>
+      <div class="r-list">
+        <div class="f-item">
+          <div class="u-info"><div class="f-ava">A<i></i></div><div><div style="font-size:13px;font-weight:600">alex_dev</div><div style="font-size:11px;color:var(--green)">В сети</div></div></div>
+          <button class="btn-sq">💬</button>
+        </div>
+        <div class="f-item">
+          <div class="u-info"><div class="f-ava">K<i class="off"></i></div><div><div style="font-size:13px;font-weight:600">kiber</div><div style="font-size:11px;color:var(--muted)">Не в сети</div></div></div>
+          <button class="btn-sq">💬</button>
+        </div>
+        <div class="sec-hd" style="margin:8px 0 2px"><span>Входящие заявки</span></div>
+        <div class="f-item">
+          <div class="u-info"><div class="f-ava">N<i></i></div><div><div style="font-size:13px;font-weight:600">neo_matrix</div><div style="font-size:11px;color:var(--muted)">Хочет в друзья</div></div></div>
+          <div style="display:flex;gap:4px"><button class="btn-ok">✓</button><button class="btn-no">✕</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
